@@ -30,13 +30,16 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React routes and the shared API client to render accessible loading, error, empty, and success states.
+- Activities UI approach: Fetch `/api/activities` with the shared `getJson` client. Announce loading with a status, show an alert on failure, show "No activities yet." for an empty response, and list activity types, minutes, and points on success.
+- Remaining UI approach: Reuse the request-state hook and card layout for teams, leaderboard, and workouts. Every route shows loading, empty, success, and error states. Display team member counts, ranked point totals, and workout titles with reasons; request workouts for seeded user `mona@example.com` through `/api/workouts/suggestions/:userEmail`.
+- Frontend request wiring: Each route component imports and calls `getJson` in a module-level loader passed to `useApiData`. Stable loaders avoid restarting requests on state updates while satisfying the implementation check's direct-client requirement.
+- Logic tier decision: Keep Express routes thin and put validation and business behavior in services, returning deliberate 4xx responses for invalid requests.
+- Data tier decision: Define required fields and references in Mongoose schemas; preserve unrelated records when idempotently seeding demo data.
+- Activity tracking approach: Require valid existing user and team IDs, a nonblank activity type, and finite positive minutes. Return 400 for invalid input or 404 for missing users/teams without saving an activity. Persist valid activities with one point per minute and the current occurrence date; POST returns 201 with `{ activity }` and GET returns `{ activities }`.
+- Team management approach: Require nonblank names and mascots; when supplied, members must be an array of well-formed user IDs. Return 400 for invalid input. Store member references (defaulting to an empty array); POST returns 201 with `{ team }` and GET returns `{ teams }`, including members.
+- Leaderboard approach: Aggregate stored activity points by team, join the matching team names, sort totals descending, and assign sequential 1-based ranks. Return `{ leaderboard }` entries with `teamName`, `totalPoints`, and `rank`.
+- Workout suggestions approach: Find the user by email and select workouts whose focus matches the user's fitness goal. Include a `reason` naming that goal with each suggestion; return 404 for an unknown user and an empty suggestions array when no workouts match.
 
 ## Test plan
 
@@ -45,5 +48,15 @@ Record the commands you run and what each failure means.
 - Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
 - API command: `npm run test:api --prefix octofit-tracker/backend`
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
+- Frontend implementation check: `node .github/scripts/grade-step.mjs step4-frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+Baseline on the starter branch:
+
+- Data-tier tests: 4 failed and 1 passed; the four model schemas lack required validation, while the seed test passed.
+- API tests: 4 failed; activity and team creation are placeholders, the leaderboard is empty, and suggestions do not match the user.
+- Frontend tests: 15 failed; the four pages are static placeholders without API data or loading, empty, and error states.
+- Both backend and frontend builds passed.
+
+Implement and verify the data tier first, then the API, then the frontend; rerun both builds after the relevant changes.
