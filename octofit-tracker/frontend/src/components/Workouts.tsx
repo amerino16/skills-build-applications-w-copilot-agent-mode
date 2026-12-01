@@ -1,13 +1,15 @@
+import { getJson } from '../api/client.js';
 import { useApiData } from '../api/useApiData.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
 type Workout = { _id?: string; title: string; reason: string };
+const userEmail = 'mona@example.com';
+const loadWorkouts = () => getJson<{ suggestions: Workout[] }>(
+  `/api/workouts/suggestions/${encodeURIComponent(userEmail)}`,
+);
 
 export default function Workouts() {
-  const userEmail = 'mona@example.com';
-  const state = useApiData<{ suggestions: Workout[] }>(
-    `/api/workouts/suggestions/${encodeURIComponent(userEmail)}`,
-  );
+  const state = useApiData(loadWorkouts);
 
   return (
     <CapabilityCard title="Workout suggestions" description="Recommend workouts from activity patterns.">
