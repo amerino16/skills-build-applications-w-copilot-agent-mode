@@ -30,13 +30,13 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Use React routes and the shared API client to render accessible loading, error, empty, and success states.
+- Logic tier decision: Keep Express routes thin and put validation and business behavior in services, returning deliberate 4xx responses for invalid requests.
+- Data tier decision: Define required fields and references in Mongoose schemas; preserve unrelated records when idempotently seeding demo data.
+- Activity tracking approach: Validate inputs and existing user and team IDs, then persist the submitted activity with computed points and an occurrence date.
+- Team management approach: Validate team names and mascots, store member references, and expose created and listed teams.
+- Leaderboard approach: Sum activity points by team, sort totals descending, and assign 1-based ranks.
+- Workout suggestions approach: Find the user by email and use their goal or recent activity to select workouts and explain the recommendation; return 404 for an unknown user.
 
 ## Test plan
 
@@ -47,3 +47,12 @@ Record the commands you run and what each failure means.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+
+Baseline on the starter branch:
+
+- Data-tier tests: 4 failed and 1 passed; the four model schemas lack required validation, while the seed test passed.
+- API tests: 4 failed; activity and team creation are placeholders, the leaderboard is empty, and suggestions do not match the user.
+- Frontend tests: 15 failed; the four pages are static placeholders without API data or loading, empty, and error states.
+- Both backend and frontend builds passed.
+
+Implement and verify the data tier first, then the API, then the frontend; rerun both builds after the relevant changes.
