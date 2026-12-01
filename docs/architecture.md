@@ -33,10 +33,10 @@ Record your plan here before editing code.
 - Presentation tier decision: Use React routes and the shared API client to render accessible loading, error, empty, and success states.
 - Logic tier decision: Keep Express routes thin and put validation and business behavior in services, returning deliberate 4xx responses for invalid requests.
 - Data tier decision: Define required fields and references in Mongoose schemas; preserve unrelated records when idempotently seeding demo data.
-- Activity tracking approach: Validate inputs and existing user and team IDs, then persist the submitted activity with computed points and an occurrence date.
-- Team management approach: Validate team names and mascots, store member references, and expose created and listed teams.
-- Leaderboard approach: Sum activity points by team, sort totals descending, and assign 1-based ranks.
-- Workout suggestions approach: Find the user by email and use their goal or recent activity to select workouts and explain the recommendation; return 404 for an unknown user.
+- Activity tracking approach: Require valid existing user and team IDs, a nonblank activity type, and finite positive minutes. Return 400 for invalid input or 404 for missing users/teams without saving an activity. Persist valid activities with one point per minute and the current occurrence date; POST returns 201 with `{ activity }` and GET returns `{ activities }`.
+- Team management approach: Require nonblank names and mascots; when supplied, members must be an array of well-formed user IDs. Return 400 for invalid input. Store member references (defaulting to an empty array); POST returns 201 with `{ team }` and GET returns `{ teams }`, including members.
+- Leaderboard approach: Aggregate stored activity points by team, join the matching team names, sort totals descending, and assign sequential 1-based ranks. Return `{ leaderboard }` entries with `teamName`, `totalPoints`, and `rank`.
+- Workout suggestions approach: Find the user by email and select workouts whose focus matches the user's fitness goal. Include a `reason` naming that goal with each suggestion; return 404 for an unknown user and an empty suggestions array when no workouts match.
 
 ## Test plan
 
